@@ -12,17 +12,35 @@ object Reports {
     /** Which hooks a process installed, sent once it is up. */
     const val ACTION_STATUS = "io.github.i2B4G10.NoLockQS.action.STATUS"
 
+    /**
+     * Code of NoLockQS threw an exception inside System UI or System Framework. The app keeps it
+     * so the user can report it; nothing leaves the phone unless they do.
+     */
+    const val ACTION_CRASH = "io.github.i2B4G10.NoLockQS.action.CRASH"
+
     /** [ACTION_BLOCKED]: one of the KIND_ values. */
     const val EXTRA_KIND = "kind"
 
     /** Both: when it happened, in milliseconds since the epoch. */
     const val EXTRA_TIME = "time"
 
-    /** [ACTION_STATUS]: the reporting process, one of the PROCESS_ values. */
+    /** [ACTION_STATUS] and [ACTION_CRASH]: the reporting process, one of the PROCESS_ values. */
     const val EXTRA_PROCESS = "process"
 
     /** [ACTION_STATUS]: one line per protection layer, such as "Power menu: 3 hook(s)". */
     const val EXTRA_LAYERS = "layers"
+
+    /** [ACTION_CRASH]: the stack trace, at most [MAX_TRACE_CHARS] characters. */
+    const val EXTRA_TRACE = "trace"
+
+    /** [ACTION_CRASH]: where it happened, such as "hook CommandQueue#animateExpandSettingsPanel". */
+    const val EXTRA_WHERE = "where"
+
+    /** Keeps a crash report well under the broadcast size limit. */
+    const val MAX_TRACE_CHARS = 16_000
+
+    /** Whether [className] is NoLockQS's own code. */
+    fun isOwnClass(className: String): Boolean = className.startsWith("com.example.nolockqs.")
 
     const val KIND_POWER_MENU = "power_menu"
     const val KIND_QUICK_SETTINGS = "quick_settings"
@@ -42,6 +60,9 @@ object Reports {
 
     const val PROCESS_SYSTEM_UI = "system_ui"
     const val PROCESS_SYSTEM_SERVER = "system_server"
+
+    /** The NoLockQS app itself; its crashes are recorded in its own process, never broadcast. */
+    const val PROCESS_APP = "app"
 
     /** Signature|privileged: held by System UI, and granted to System Framework as the system uid. */
     const val SENDER_PERMISSION = "android.permission.STATUS_BAR_SERVICE"

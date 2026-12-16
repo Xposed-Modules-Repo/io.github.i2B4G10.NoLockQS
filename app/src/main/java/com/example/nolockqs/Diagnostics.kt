@@ -54,6 +54,14 @@ object Diagnostics {
             }
         }
         appendLine()
+        appendLine("## Crashes")
+        val crashes = CrashLog(context).crashes()
+        if (crashes.isEmpty()) appendLine("None caught.")
+        crashes.forEach { crash ->
+            appendLine("${time(crash.time)}, ${crash.process}, ${crash.where}, version ${crash.version}, seen ${crash.count}x:")
+            appendLine("  ${crash.trace.lineSequence().firstOrNull().orEmpty()}")
+        }
+        appendLine()
 
         val root = runAsRoot(
             "getprop persist.sys.nolockqs.enabled; echo ---; " +

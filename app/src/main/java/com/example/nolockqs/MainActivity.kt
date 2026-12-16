@@ -35,18 +35,21 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
 
-    private companion object {
+    companion object {
+        /** Set by the crash alert: open the crash reports. */
+        const val EXTRA_SHOW_CRASHES = "show_crashes"
+
         /** System UI's package on Pixels (AOSP's and Google's names), as Vector lists it in the scope. */
-        val SYSTEM_UI_PACKAGES = listOf("com.android.systemui", "com.google.android.systemui")
+        private val SYSTEM_UI_PACKAGES = listOf("com.android.systemui", "com.google.android.systemui")
 
         /** System Framework (system_server), as Vector lists it in the scope. */
-        const val SYSTEM_FRAMEWORK = "system"
+        private const val SYSTEM_FRAMEWORK = "system"
 
         /** How many of the newest blocked attempts the screen lists. */
-        const val ATTEMPTS_SHOWN = 20
+        private const val ATTEMPTS_SHOWN = 20
 
         /** Set once the notification permission was asked for, so the app asks only once by itself. */
-        const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
+        private const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
     }
 
     /** A protection's box on this screen and the switch in [FeatureSettings] it controls. */
@@ -71,6 +74,11 @@ class MainActivity : AppCompatActivity() {
 
     /** Redraws the history whenever [ReportReceiver] records an attempt while the screen is open. */
     private val attemptLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> renderAttempts() }
+
+    /** NoLockQS's own errors, kept by [ReportReceiver] and [NoLockApplication]. */
+    private val crashLog by lazy { CrashLog(this) }
+
+    private val crashLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> renderCrashes() }
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { renderAttempts() }
 
@@ -117,10 +125,25 @@ class MainActivity : AppCompatActivity() {
         binding.alertsRow.setOnClickListener { toggleAlerts() }
         binding.clearHistory.setOnClickListener { confirmClearHistory() }
         binding.diagnosticsButton.setOnClickListener { createDiagnosticsReport() }
+        binding.crashReportButton.setOnClickListener { showCrashes() }
+        binding.crashClearButton.setOnClickListener { confirmClearCrashes() }
         ReportReceiver.createChannel(this)
         // Alerts are on by default, so ask for the notification permission they need once.
         if (savedInstanceState == null && attemptLog.alertsEnabled && !canNotify() && !savedSwitches.getBoolean(KEY_ASKED_NOTIFICATIONS, false)) {
             askForNotifications()
+        }
+        if (savedInstanceState == null) handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_SHOW_CRASHES, false)) {
+            intent.removeExtra(EXTRA_SHOW_CRASHES)
+            binding.root.post { showCrashes() }
         }
     }
 
@@ -149,7 +172,9 @@ class MainActivity : AppCompatActivity() {
         app.onFeatureSettingsChanged = ::onFeatureSettingsChanged
         onFeatureSettingsChanged()
         attemptLog.prefs.registerOnSharedPreferenceChangeListener(attemptLogListener)
+        crashLog.prefs.registerOnSharedPreferenceChangeListener(crashLogListener)
         renderAttempts()
+        renderCrashes()
     }
 
     override fun onResume() {
@@ -162,6 +187,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         app.onFeatureSettingsChanged = null
         attemptLog.prefs.unregisterOnSharedPreferenceChangeListener(attemptLogListener)
+        crashLog.prefs.unregisterOnSharedPreferenceChangeListener(crashLogListener)
         super.onStop()
     }
 
@@ -384,6 +410,83 @@ class MainActivity : AppCompatActivity() {
             }
             .show()
             // Clearing can't be undone: the confirm button is in the error color.
+            .getButton(DialogInterface.BUTTON_POSITIVE)
+            ?.setTextColor(getColor(R.color.p_error))
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Crash reports
+    // ---------------------------------------------------------------------------------------
+
+    private fun renderCrashes() {
+        val crashes = crashLog.crashes()
+        binding.crashCard.visibility = if (crashes.isEmpty()) View.GONE else View.VISIBLE
+        binding.crashBody.text = resources.getQuantityString(R.plurals.crash_body, crashes.size, crashes.size)
+    }
+
+    /** Lets the user pick a crash when there are several, then shows it. */
+    private fun showCrashes() {
+        ReportReceiver.cancelCrashAlert(this)
+        val crashes = crashLog.crashes()
+        when (crashes.size) {
+            0 -> return
+            1 -> showCrash(crashes.single())
+            else -> MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.crash_pick_title)
+                .setItems(crashes.map(::crashSummary).toTypedArray()) { _, which -> showCrash(crashes[which]) }
+                .setNegativeButton(R.string.diagnostics_close, null)
+                .show()
+        }
+    }
+
+    /** "NullPointerException · System UI · 16 Dec, 15:20 · seen 3 times" */
+    private fun crashSummary(crash: CrashLog.Crash): String = listOf(
+        crash.exception,
+        getString(processLabel(crash.process)),
+        DateUtils.formatDateTime(this, crash.time, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH),
+        resources.getQuantityString(R.plurals.crash_seen, crash.count, crash.count),
+    ).joinToString(" · ")
+
+    @StringRes
+    private fun processLabel(process: String): Int = when (process) {
+        Reports.PROCESS_SYSTEM_UI -> R.string.process_system_ui
+        Reports.PROCESS_SYSTEM_SERVER -> R.string.process_system_server
+        else -> R.string.process_app
+    }
+
+    /** Shows the crash as it will be reported, with the button that opens the GitHub issue. */
+    private fun showCrash(crash: CrashLog.Crash) {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val details = TextView(this).apply {
+            text = getString(R.string.crash_dialog_hint) + "\n\n" + crashSummary(crash) + "\n\n" + crash.trace
+            typeface = Typeface.MONOSPACE
+            textSize = 11f
+            setTextIsSelectable(true)
+            textDirection = View.TEXT_DIRECTION_LTR
+            setPadding(padding, padding / 2, padding, 0)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(crash.exception)
+            .setView(ScrollView(this).apply { addView(details) })
+            .setPositiveButton(R.string.crash_open) { _, _ -> openLink(crashLog.issueUrl(crash).toString()) }
+            .setNegativeButton(R.string.diagnostics_copy) { _, _ ->
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(crash.exception, crash.trace))
+                Toast.makeText(this, R.string.crash_copied, Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton(R.string.diagnostics_close, null)
+            .show()
+    }
+
+    private fun confirmClearCrashes() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.crash_clear_title)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.crash_clear_button) { _, _ ->
+                crashLog.clear()
+                ReportReceiver.cancelCrashAlert(this)
+                renderCrashes()
+            }
+            .show()
             .getButton(DialogInterface.BUTTON_POSITIVE)
             ?.setTextColor(getColor(R.color.p_error))
     }

@@ -31,8 +31,31 @@ class NoLockApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     override fun onCreate() {
         super.onCreate()
+        recordCrashes()
         AppTheme.apply(this)
         XposedServiceHelper.registerListener(this)
+    }
+
+    /**
+     * Keeps a crash of the app itself in [CrashLog], so it can be reported from the app next time,
+     * then lets Android's own handler end the process as before.
+     */
+    private fun recordCrashes() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                CrashLog(this).add(
+                    System.currentTimeMillis(), Reports.PROCESS_APP, "uncaught on thread ${thread.name}",
+                    error.stackTraceToString().take(Reports.MAX_TRACE_CHARS), commit = true,
+                )
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, error)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
     }
 
     override fun onServiceBind(service: XposedService) {

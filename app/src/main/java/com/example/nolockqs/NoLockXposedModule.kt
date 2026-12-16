@@ -135,6 +135,12 @@ class NoLockXposedModule : XposedModule() {
         const val CREDENTIAL_TYPE_PATTERN = 1
         const val CREDENTIAL_TYPE_PIN = 3
 
+        /** At most this many different crashes are reported per process, so a loop can't flood the app. */
+        const val MAX_CRASH_REPORTS = 10
+
+        /** How deep to look into an exception's causes. */
+        const val MAX_CAUSES = 10
+
         /** system_server reports its hooks once boot completes; it checks this often, this many times. */
         const val STATUS_RETRY_MS = 15_000L
         const val STATUS_RETRIES = 60
@@ -217,6 +223,16 @@ class NoLockXposedModule : XposedModule() {
     /** When each kind of blocked attempt was last reported, for [REPORT_DEBOUNCE_MS]. */
     private val lastReported = ConcurrentHashMap<String, Long>()
 
+    /**
+     * Exceptions that came out of the hooked method itself, through [Chain.proceed]: System UI's or
+     * the framework's own, never reported as this module's. Weak, so they are dropped with them.
+     */
+    private val passedThrough: MutableSet<Throwable> =
+        Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap<Throwable, Boolean>()))
+
+    /** Stack traces already reported by this process, so a crash that repeats is sent once. */
+    private val reportedCrashes: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
     /** Sends reports off the hooked thread, which may hold system locks. */
     private val reportHandler: Handler by lazy { Handler(HandlerThread("NoLockQS-reports").apply { start() }.looper) }
 
@@ -268,6 +284,7 @@ class NoLockXposedModule : XposedModule() {
                     return
                 }
                 log(Log.INFO, TAG, "Hooking ${param.packageName} on ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}).")
+                installCrashReporter()
                 keyguardEventsHooked = installHooks(param.classLoader, KEYGUARD_STATE_EVENTS, keyguardEventHooker, "Unlock detection") > 0
                 startQuickSettingsGuard()
                 installHooks(param.classLoader, SCENE_CONTAINER_ENTRY, sceneContainerEntryHooker, "Quick Settings scene")
@@ -301,7 +318,7 @@ class NoLockXposedModule : XposedModule() {
             val hooker = hookerFor(old.executable)
             if (old.executable.declaringClass.name.startsWith("com.android.systemui.")) inSystemUi = true
             if (hooker === keyguardEventHooker) keyguardEventsHooked = true
-            runCatching { if (hooker != null) old.replaceHook(hooker) else old.unhook() }
+            runCatching { if (hooker != null) old.replaceHook(guarded(hooker)) else old.unhook() }
                 .onFailure { log(Log.WARN, TAG, "Hot reload: could not update the hook on ${old.executable}", it) }
         }
         if (inSystemUi) startQuickSettingsGuard()
@@ -771,6 +788,91 @@ class NoLockXposedModule : XposedModule() {
             ?: android.os.Process.myUserHandle()
 
     // ---------------------------------------------------------------------------------------
+    // Crash reports (see Reports.ACTION_CRASH)
+    // ---------------------------------------------------------------------------------------
+
+    /**
+     * Wraps [hooker] so an exception thrown by this module's own code is reported to the app.
+     * The exception still goes to the framework, which (in [ExceptionMode.PROTECTIVE]) logs it
+     * and lets the call go on as if the hook weren't there. What the hooked method throws itself
+     * passes through untouched and unreported.
+     */
+    private fun guarded(hooker: Hooker): Hooker = object : Hooker {
+        override fun intercept(chain: Chain): Any? = try {
+            hooker.intercept(PassThroughChain(chain))
+        } catch (t: Throwable) {
+            if (!passedThrough.contains(t)) {
+                val executable = chain.executable
+                reportCrash(t, "hook ${executable.declaringClass.simpleName}#${executable.name}")
+            }
+            throw t
+        }
+    }
+
+    /** A [Chain] that marks what the rest of the chain throws as [passedThrough]. */
+    private inner class PassThroughChain(private val chain: Chain) : Chain by chain {
+        override fun proceed(): Any? = passing { chain.proceed() }
+        override fun proceed(args: Array<Any?>): Any? = passing { chain.proceed(args) }
+        override fun proceedWith(thisObject: Any): Any? = passing { chain.proceedWith(thisObject) }
+        override fun proceedWith(thisObject: Any, args: Array<Any?>): Any? = passing { chain.proceedWith(thisObject, args) }
+
+        private inline fun passing(call: () -> Any?): Any? = try {
+            call()
+        } catch (t: Throwable) {
+            passedThrough.add(t)
+            throw t
+        }
+    }
+
+    /**
+     * Reports System UI crashes that this module's code caused, such as an exception in a lock
+     * listener, before the process dies: System UI's own handler then runs as before.
+     */
+    private fun installCrashReporter() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                if (isOwnFault(error)) {
+                    // The process is about to die: send right here, not through reportHandler.
+                    crashIntent(error, "uncaught on thread ${thread.name}")?.let { send(systemContext(), it) }
+                }
+            } catch (ignored: Throwable) {
+                // Reporting must never stand in the way of the crash handler.
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, error)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
+    }
+
+    /** Whether [error] went through this module's code and did not come out of a hooked method. */
+    private fun isOwnFault(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }.take(MAX_CAUSES).none { it in passedThrough } &&
+            generateSequence(error) { it.cause }.take(MAX_CAUSES).any { cause -> cause.stackTrace.any { Reports.isOwnClass(it.className) } }
+
+    /** Logs [error] and sends it to the app, once per distinct stack trace in this process. */
+    private fun reportCrash(error: Throwable, where: String) {
+        log(Log.ERROR, TAG, "Error in $where", error)
+        val intent = crashIntent(error, where) ?: return
+        reportHandler.post { send(systemContext(), intent) }
+    }
+
+    /** The crash report for [error], or null if this process has sent it already. */
+    private fun crashIntent(error: Throwable, where: String): Intent? {
+        val trace = error.stackTraceToString().take(Reports.MAX_TRACE_CHARS)
+        if (reportedCrashes.size >= MAX_CRASH_REPORTS || !reportedCrashes.add(trace.hashCode())) return null
+        val process = if (processName()?.let { it in SYSTEM_UI_PACKAGES } == true) Reports.PROCESS_SYSTEM_UI else Reports.PROCESS_SYSTEM_SERVER
+        return Intent(Reports.ACTION_CRASH)
+            .putExtra(Reports.EXTRA_PROCESS, process)
+            .putExtra(Reports.EXTRA_TIME, System.currentTimeMillis())
+            .putExtra(Reports.EXTRA_WHERE, where)
+            .putExtra(Reports.EXTRA_TRACE, trace)
+    }
+
+    // ---------------------------------------------------------------------------------------
     // Shared helpers
     // ---------------------------------------------------------------------------------------
 
@@ -807,7 +909,7 @@ class NoLockXposedModule : XposedModule() {
     private fun hookSafely(method: Method, hooker: Hooker): Boolean {
         if (!hookedMethods.add(method)) return true
         return try {
-            hook(method).setExceptionMode(ExceptionMode.PROTECTIVE).intercept(hooker)
+            hook(method).setExceptionMode(ExceptionMode.PROTECTIVE).intercept(guarded(hooker))
             true
         } catch (t: Throwable) {
             hookedMethods.remove(method)

@@ -48,6 +48,7 @@ Thieves grab a locked phone and go straight for the pull-down: airplane mode on,
 | 🌓 **Light, dark or same as device** | One tap, applies right away. |
 | 🌍 **English · العربية · 简体中文** | Full right-to-left Arabic, plus Simplified Chinese. |
 | 🩺 **One-tap diagnostics** | A ready-to-share report when something's off. |
+| 🐞 **Crash reports** | If NoLockQS hits an error, one tap opens a filled-in GitHub issue for you to check and send. The same crash from everyone lands in one issue. |
 | 🔒 **Private** | No internet permission, no tracking. Everything stays on your phone. |
 
 ## 📋 Requirements
