@@ -6,7 +6,7 @@
 
 <div align="center">
 
-<img src=".github/assets/icon.png" width="128" alt="أيقونة NoLockQS">
+<img src=".github/assets/banner.png" width="100%" alt="NoLockQS">
 
 # مشروع NoLockQS 🔐🚫
 
