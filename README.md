@@ -4,7 +4,7 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/banner.png" width="100%" alt="NoLockQS: a locked phone should stay locked">
+<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/icon.png" width="128" alt="NoLockQS icon">
 
 # The NoLockQS Project 🔐🚫
 
