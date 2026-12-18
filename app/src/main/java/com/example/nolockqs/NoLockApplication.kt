@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.os.UserManager
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 
@@ -29,10 +30,22 @@ class NoLockApplication : Application(), XposedServiceHelper.OnServiceListener {
 
     private var service: XposedService? = null
 
+    /**
+     * True when System UI started this process before the first unlock after a restart: the
+     * alerts receiver runs then too. Such a process can't read the theme and never gets the
+     * framework's service, so [MainActivity] restarts it once the screens are opened.
+     */
+    var startedBeforeUnlock = false
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        if (getProcessName().endsWith(RestartActivity.PROCESS_SUFFIX)) return
         recordCrashes()
-        AppTheme.apply(this)
+        startedBeforeUnlock = !getSystemService(UserManager::class.java).isUserUnlocked
+        // The theme's storage can't be read before the first unlock; Android keeps the app's
+        // theme itself meanwhile, and a process started then is restarted before it shows anything.
+        if (!startedBeforeUnlock) AppTheme.apply(this)
         XposedServiceHelper.registerListener(this)
     }
 

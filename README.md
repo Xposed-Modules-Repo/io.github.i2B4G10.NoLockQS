@@ -43,7 +43,7 @@ Thieves grab a locked phone and go straight for the pull-down: airplane mode on,
 | 🧱 **No Quick Settings when locked** | No tiles, no toggles. Notifications still open and expand. |
 | ⏻ **No power menu when locked** | The phone can't be switched off or restarted from the lock screen. |
 | ⚡ **Instant unlock** | Everything's back the moment you unlock, and locks again just as fast. |
-| 🔔 **Alerts and history** | See every blocked try with its time. A silent alert waits until *you* unlock, so the thief is never warned. |
+| 🔔 **Alerts and history** | See each blocked power menu, Quick Settings request and failed unlock with its time (a plain pull-down just shows notifications and isn't listed). A silent alert waits until *you* unlock, so the thief is never warned. |
 | 🕵️ **Failed unlocks too** | Wrong PIN 🔢, pattern, password 🔑, fingerprint 👆 or face 🙂, each with its own colored icon. Only the time and kind are saved, never what was typed. |
 | 🫧 **Glass design** | Frosted see-through cards over soft glowing colors. ✨ |
 | 🌓 **Light, dark or same as device** | One tap, applies right away. |

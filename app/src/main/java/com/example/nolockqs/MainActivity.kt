@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.View
@@ -73,7 +74,11 @@ class MainActivity : AppCompatActivity() {
     private val attemptLog by lazy { AttemptLog(this) }
 
     /** Redraws the history whenever [ReportReceiver] records an attempt while the screen is open. */
-    private val attemptLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> renderAttempts() }
+    private val attemptLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        renderAttempts()
+        // A status report from the hooks can mark the module active.
+        updateModuleStatus()
+    }
 
     /** NoLockQS's own errors, kept by [ReportReceiver] and [NoLockApplication]. */
     private val crashLog by lazy { CrashLog(this) }
@@ -84,6 +89,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (app.startedBeforeUnlock) {
+            RestartActivity.restart(this)
+            return
+        }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -281,8 +290,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateModuleStatus() {
         // The hook marks this screen active; failing that (the app itself not in scope), a framework
-        // connection means NoLockQS is enabled.
-        val active = isModuleActive() || app.featureSettings != null
+        // connection or a status report from System UI since this boot means NoLockQS is enabled.
+        // The framework can take minutes to connect after a restart, while the hooks already work.
+        val active = isModuleActive() || app.featureSettings != null || systemUiReportedSinceBoot()
         val missing = missingScope()
         binding.statusCard.isClickable = active && missing.isNotEmpty()
         if (active && missing.isNotEmpty()) {
@@ -550,6 +560,12 @@ class MainActivity : AppCompatActivity() {
         } catch (ignored: ActivityNotFoundException) {
             Toast.makeText(this, R.string.no_browser, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Whether the hooks in System UI sent their status since the phone last started. */
+    private fun systemUiReportedSinceBoot(): Boolean {
+        val reported = attemptLog.status(Reports.PROCESS_SYSTEM_UI)?.time ?: return false
+        return reported >= System.currentTimeMillis() - SystemClock.elapsedRealtime()
     }
 
     /** Returns false here; [NoLockXposedModule] hooks it to return true inside this app's process. */
