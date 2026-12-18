@@ -4,7 +4,7 @@
 
 <div align="center">
 
-<img src=".github/assets/icon.png" width="128" alt="NoLockQS 图标">
+<img src=".github/assets/banner.png" width="100%" alt="NoLockQS">
 
 # NoLockQS 项目 🔐🚫
 
