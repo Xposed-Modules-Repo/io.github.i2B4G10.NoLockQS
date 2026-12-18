@@ -166,13 +166,15 @@ class NoLockXposedModule : XposedModule() {
          * Scene-container entry points (Android 16+ "Flexiglass" SystemUI): opening Quick Settings
          * settles here as a change to the Quick Settings scene or overlay, which is vetoed while
          * locked. Up to Android 16 `SceneInteractor` is the class itself; on Android 17 it is an
-         * interface and the work happens in `LegacySceneInteractorImpl`. The notification shade is
+         * interface and the work happens in `LegacySceneInteractorImpl`, which from 17 QPR2 on
+         * inherits these methods from `SceneInteractorImpl`. The notification shade is
          * left alone, as tapping a notification to expand it opens the shade scene.
          */
         private val SCENE_CHANGE_METHODS = setOf("changeScene", "snapToScene", "showOverlay", "instantlyShowOverlay")
         val SCENE_CONTAINER_ENTRY = mapOf(
             "com.android.systemui.scene.domain.interactor.SceneInteractor" to SCENE_CHANGE_METHODS,
             "com.android.systemui.scene.domain.interactor.LegacySceneInteractorImpl" to SCENE_CHANGE_METHODS,
+            "com.android.systemui.scene.domain.interactor.SceneInteractorImpl" to SCENE_CHANGE_METHODS,
         )
 
         /**
