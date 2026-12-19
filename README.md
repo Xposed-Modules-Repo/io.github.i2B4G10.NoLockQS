@@ -12,7 +12,7 @@
 NoLockQS hides Quick Settings and the power menu on the lock screen, and tells you when someone tries. 🕵️
 
 [![Latest release](https://img.shields.io/badge/release-v2.17-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
-[![Downloads](https://img.shields.io/badge/downloads-2.3k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
+[![Downloads](https://img.shields.io/badge/downloads-2.4k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
 [![What's new](https://img.shields.io/badge/what's%20new-changelog-6650A4)](https://2b-4g10.github.io/NoLockQS/)
 [![Android 15+](https://img.shields.io/badge/Android-15%2B-3E5C7B?logo=android&logoColor=white)](#-requirements)
 [![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20AR%20%C2%B7%20ZH-3E5C7B)](#-what-you-get)
