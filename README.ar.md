@@ -13,7 +13,9 @@
 **الهاتف المقفل يجب أن يبقى مقفلًا.**<br>
 يخفي NoLockQS الإعدادات السريعة وقائمة التشغيل على شاشة القفل، ويخبرك حين يحاول أحدهم الوصول إليها. 🕵️
 
-[![أحدث إصدار](https://img.shields.io/badge/release-v2.10-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
+[![أحدث إصدار](https://img.shields.io/badge/release-v2.17-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
+[![التنزيلات](https://img.shields.io/badge/downloads-2.3k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
+[![ما الجديد](https://img.shields.io/badge/what's%20new-changelog-6650A4)](https://2b-4g10.github.io/NoLockQS/)
 [![Android 15 فأحدث](https://img.shields.io/badge/Android-15%2B-3E5C7B?logo=android&logoColor=white)](#-المتطلبات)
 [![اللغات](https://img.shields.io/badge/languages-EN%20%C2%B7%20AR%20%C2%B7%20ZH-3E5C7B)](#-ما-الذي-تحصل-عليه)
 [![الترخيص](https://img.shields.io/badge/license-Proprietary-3E5C7B)](LICENSE)
@@ -50,11 +52,13 @@
 | 🌍 **English · العربية · 简体中文** | عربية كاملة من اليمين إلى اليسار، إضافة إلى الصينية المبسطة. |
 | 🩺 **تشخيص بضغطة واحدة** | تقرير جاهز للمشاركة حين يحدث خلل. |
 | 🐞 **تقارير الأعطال** | إن واجه NoLockQS خطأً، تفتح ضغطة واحدة بلاغًا في GitHub مُعبّأً لتراجعه وترسله. والعطل نفسه من الجميع يُجمَع في بلاغ واحد. |
+| 🛟 **الوضع الآمن** | إذا ظلت واجهة النظام أو الهاتف يعيدان التشغيل، يتنحّى NoLockQS من تلقاء نفسه، قبل خطوات الإنقاذ في أندرويد بوقت طويل. [كيف يعمل](#-آمن-من-الأساس) |
+| 🆕 **جاهز لتحديث Android 17 QPR2** | تبقى الإعدادات السريعة محظورة على أحدث إصدارات Pixel، التي تفتحها من مسار جديد. |
 | 🔒 **خصوصية** | لا إذن بالوصول إلى الإنترنت، ولا تتبع. كل شيء يبقى على هاتفك. |
 
 ## 📋 المتطلبات
 
-- 📱 هاتف بصلاحيات الروت يعمل بنظام Android 15 أو أحدث (مُختبر على Android 15-17): هاتف Pixel، أو ROM بواجهة نظام (System UI) قريبة من الأصلية (AOSP)
+- 📱 هاتف بصلاحيات الروت يعمل بنظام Android 15 أو أحدث (مُختبر على Android 15-17، بما في ذلك تحديث Android 17 QPR2): هاتف Pixel، أو ROM بواجهة نظام (System UI) قريبة من الأصلية (AOSP)
 - 🚀 Vector 2.2 أو أحدث
 
 > **❗ مهم**
@@ -67,7 +71,7 @@
 
 | الحالة | أنظمة ROM | ملاحظات |
 |:---:|---|---|
-| ✅<br>**مُختبر** | ![Pixel](https://img.shields.io/badge/Pixel-4285F4?style=for-the-badge&logo=google&logoColor=white) | هاتف Pixel على Android 17، ومحاكيات Android 15 و16 و17 |
+| ✅<br>**مُختبر** | ![Pixel](https://img.shields.io/badge/Pixel-4285F4?style=for-the-badge&logo=google&logoColor=white) | هاتف Pixel على Android 17 (QPR2)، ومحاكيات Android 15 و16 و17 |
 | 🟡<br>**يُفترض أن يعمل** | ![LineageOS](https://img.shields.io/badge/LineageOS-167C80?style=for-the-badge&logo=lineageos&logoColor=white) ![crDroid](https://img.shields.io/badge/crDroid-3DDC84?style=for-the-badge&logo=android&logoColor=white) ![Evolution X](https://img.shields.io/badge/Evolution_X-8E24AA?style=for-the-badge&logo=android&logoColor=white) ![أنظمة AOSP أخرى](https://img.shields.io/badge/Other_AOSP_ROMs-5F6368?style=for-the-badge&logo=android&logoColor=white) | شيفرة واجهة النظام نفسها الموجودة في Android الأصلي، ولم يُختبر بعد على جهاز حقيقي |
 | ❌<br>**غير مدعوم** | ![Samsung One UI](https://img.shields.io/badge/Samsung_One_UI-1428A0?style=for-the-badge&logo=samsung&logoColor=white) ![Xiaomi HyperOS / MIUI](https://img.shields.io/badge/Xiaomi_HyperOS_%2F_MIUI-FF6900?style=for-the-badge&logo=xiaomi&logoColor=white) ![OPPO ColorOS](https://img.shields.io/badge/OPPO_ColorOS-2D683D?style=for-the-badge&logo=oppo&logoColor=white) ![OnePlus OxygenOS](https://img.shields.io/badge/OnePlus_OxygenOS-F5010C?style=for-the-badge&logo=oneplus&logoColor=white) ![vivo OriginOS](https://img.shields.io/badge/vivo_OriginOS-415FFF?style=for-the-badge&logo=vivo&logoColor=white) | تستبدل لوحة الإعدادات السريعة بلوحتها الخاصة، والأرجح أن NoLockQS لا يصل إليها |
 
@@ -82,7 +86,7 @@
 
 > **💡 نصيحة**
 >
-> هناك ما لا يعمل؟ افتح التطبيق، واضغط **استكشاف الأخطاء ← تقرير التشخيص**، وأرفقه مع بلاغك.
+> هناك ما لا يعمل؟ راجع [المساعدة والدعم](#-المساعدة-والدعم).
 
 ## 🛟 آمن من الأساس
 
@@ -92,6 +96,16 @@
 - **الوضع الآمن.** إذا أُعيد تشغيل واجهة النظام 3 مرات متتالية بعد بدئها بقليل، أو إطار النظام (أي الهاتف كله) مرتين، يبتعد NoLockQS عنه ويبدأ الهاتف كأنه غير مثبّت. ومهما كان السبب، يتوقف قبل خطوات الإنقاذ في أندرويد بوقت كافٍ، وهي خطوات قد تنتهي بطلب إعادة ضبط المصنع. يعرض التطبيق ذلك تحت **تقارير الأعطال**؛ حدّث NoLockQS أو أعد تثبيته لتعود الحماية.
 - **ما زالت المشكلة قائمة؟** شغّل الهاتف في الوضع الآمن لأندرويد (اضغط مطولًا على **خفض الصوت** أثناء الإقلاع) لتعطيل كل وحدات Magisk ومنها Vector، ثم عطّل NoLockQS في Vector. وعبر adb، يوقف الأمر `adb shell su -c 'setprop persist.sys.nolockqs.enabled false'` كل أشكال الحماية فورًا.
 
+## 🆘 المساعدة والدعم
+
+| | |
+|---|---|
+| 🩺 **هناك ما لا يعمل؟** | افتح التطبيق، واضغط **استكشاف الأخطاء ← تقرير التشخيص**، وأرفقه مع [بلاغ جديد](https://github.com/2B-4G10/NoLockQS/issues/new). اذكر ما فعلته وما حدث. |
+| 🐞 **تعطّل NoLockQS؟** | افتح **استكشاف الأخطاء ← تقارير الأعطال** واضغط **أبلغ في GitHub**. يُعبّأ البلاغ نيابةً عنك، ولا يغادر هاتفك شيء حتى ترسله بنفسك. |
+| 🔓 **ما زالت الإعدادات السريعة تُفتح؟** | أخبرنا بهاتفك ونظام الـ ROM وإصدار أندرويد في [بلاغ جديد](https://github.com/2B-4G10/NoLockQS/issues/new)، مع تقرير التشخيص. ثغرات التجاوز تُصلَح أولًا. |
+| 🆕 **ما الذي تغيّر؟** | ملاحظات كل إصدار في صفحة [ما الجديد](https://2b-4g10.github.io/NoLockQS/). |
+| 🔔 **تابع الإصدارات الجديدة** | ⭐ أضف نجمة لهذا المستودع، أو اضغط **Watch ← Custom ← Releases**. ومتجر الوحدات في Vector يعرض كل تحديث أيضًا. |
+
 ## 📜 الترخيص
 
 © 2026 Faisal AlDossary. جميع الحقوق محفوظة.
@@ -100,7 +114,10 @@ NoLockQS برنامج مملوك: يحق لك تثبيته واستخدامه ع
 
 <div align="center">
 
-### ❤️ يمكنك التعبير عن محبتك على [Patreon](https://www.patreon.com/c/Dossary) أو [Ko-fi](https://ko-fi.com/Q8G429G7HX)!
+## ❤️ ادعم NoLockQS
+
+NoLockQS مجاني، بلا إعلانات ولا تتبع، ويصنعه مطوّر واحد.<br>
+إن كان يحمي هاتفك، يمكنك دعم عمله على [Patreon](https://www.patreon.com/c/Dossary) أو [Ko-fi](https://ko-fi.com/Q8G429G7HX). والنجمة ⭐ تساعد أيضًا!
 
 [![ادعمني على Patreon](https://img.shields.io/badge/Support_me_on_Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/Dossary)
 [![ادعمني على Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72A4F2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/Q8G429G7HX)
