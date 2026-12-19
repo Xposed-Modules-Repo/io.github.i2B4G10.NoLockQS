@@ -82,6 +82,14 @@ Not on a Pixel? Lock the phone and try the pull-down. If it opens, send the **Di
 > [!TIP]
 > Something not working? Open the app, tap **Troubleshooting → Diagnostics report** and share it with your report.
 
+## 🛟 Safe by design
+
+NoLockQS can't trap your phone in a restart loop:
+
+- **Its own errors never take System UI or System Framework down.** Each hook falls back to Android's own behaviour if NoLockQS's code fails, and the error is kept for a crash report.
+- **Safe mode.** If System UI restarts 3 times in a row soon after starting, or System Framework (the whole phone) 2 times, NoLockQS stays out of it and the phone starts as if it weren't installed. Whatever the cause, it stops well before Android's own rescue steps, which can end in a factory reset prompt. The app shows it under **Crash reports**; update or reinstall NoLockQS to turn the protections back on.
+- **Still stuck?** Start the phone in Android's safe mode (hold **Volume down** while it boots) to turn off every Magisk module, Vector included, then disable NoLockQS in Vector. Over adb, `adb shell su -c 'setprop persist.sys.nolockqs.enabled false'` pauses every protection right away.
+
 ## 📜 License
 
 © 2026 Faisal AlDossary. All rights reserved.

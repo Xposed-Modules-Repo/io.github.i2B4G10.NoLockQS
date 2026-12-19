@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.Message
 import android.os.PowerManager
 import android.os.SystemClock
 import android.os.UserHandle
@@ -24,6 +25,7 @@ import io.github.libxposed.api.XposedModuleInterface.HotReloadedParam
 import io.github.libxposed.api.XposedModuleInterface.HotReloadingParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
+import java.io.File
 import java.lang.reflect.Executable
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -135,6 +137,38 @@ class NoLockXposedModule : XposedModule() {
         const val CREDENTIAL_TYPE_PATTERN = 1
         const val CREDENTIAL_TYPE_PIN = 3
 
+        /**
+         * Restart-loop guard (see [StartupGuard]): after this many starts in a row of System UI
+         * that ended within its stable time, the module stays out of it until the app is updated
+         * or reinstalled. Android's own rescue steps for System UI begin after 5 crashes.
+         */
+        const val SYSTEM_UI_MAX_QUICK_RESTARTS = 3
+
+        /**
+         * The same for System Framework, whose every restart restarts the phone. Android counts
+         * those too and, from the 5th within minutes, starts resetting settings and then offers a
+         * factory reset; 2 keeps the module out well before that.
+         */
+        const val SYSTEM_SERVER_MAX_QUICK_RESTARTS = 2
+
+        /** System UI counts as stable once it has run this long with the hooks in. */
+        const val SYSTEM_UI_STABLE_MS = 60_000L
+
+        /** System Framework counts as stable this long after boot completed. */
+        const val SYSTEM_SERVER_STABLE_MS = 30_000L
+
+        /** Where system_server keeps its guard file: its own device-protected directory. */
+        const val SYSTEM_SERVER_GUARD_FILE = "/data/system/nolockqs_startup_guard"
+
+        /** System UI's guard file, in its own device-protected data directory. */
+        const val SYSTEM_UI_GUARD_FILE = "nolockqs_startup_guard"
+
+        /**
+         * Debug builds only: `setprop persist.sys.nolockqs.crashtest system_ui` (or `system_server`) makes
+         * that process crash a few seconds after it is hooked, to test the restart-loop guard.
+         */
+        const val CRASH_TEST_PROPERTY = "persist.sys.nolockqs.crashtest"
+
         /** At most this many different crashes are reported per process, so a loop can't flood the app. */
         const val MAX_CRASH_REPORTS = 10
 
@@ -210,7 +244,25 @@ class NoLockXposedModule : XposedModule() {
 
     }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler: Handler = SafeHandler(Looper.getMainLooper())
+
+    /**
+     * Runs this module's own callbacks. An exception in one of them is reported and dropped,
+     * never left to crash System UI or System Framework (and with it the whole phone).
+     */
+    private inner class SafeHandler(looper: Looper) : Handler(looper) {
+        override fun dispatchMessage(msg: Message) {
+            try {
+                super.dispatchMessage(msg)
+            } catch (t: Throwable) {
+                runCatching { reportCrash(t, "callback on ${Thread.currentThread().name}") }
+            }
+        }
+    }
+
+    /** This process's restart-loop guard, once the first hook callback has set it up. */
+    @Volatile
+    private var startupGuard: StartupGuard? = null
 
     /** Methods already hooked in this process, so a repeated package callback never hooks one twice. */
     private val hookedMethods: MutableSet<Method> = Collections.synchronizedSet(HashSet())
@@ -236,7 +288,7 @@ class NoLockXposedModule : XposedModule() {
     private val reportedCrashes: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     /** Sends reports off the hooked thread, which may hold system locks. */
-    private val reportHandler: Handler by lazy { Handler(HandlerThread("NoLockQS-reports").apply { start() }.looper) }
+    private val reportHandler: Handler by lazy { SafeHandler(HandlerThread("NoLockQS-reports").apply { start() }.looper) }
 
     /** True once a [KEYGUARD_STATE_EVENTS] hook is in: lock changes then arrive as they happen. */
     @Volatile
@@ -285,6 +337,8 @@ class NoLockXposedModule : XposedModule() {
                     log(Log.INFO, TAG, "Skipping $process: not SystemUI's main process.")
                     return
                 }
+                val dataDir = param.applicationInfo.deviceProtectedDataDir ?: param.applicationInfo.dataDir
+                if (!enterStartupGuard(File(dataDir, SYSTEM_UI_GUARD_FILE), Reports.PROCESS_SYSTEM_UI, SYSTEM_UI_MAX_QUICK_RESTARTS)) return
                 log(Log.INFO, TAG, "Hooking ${param.packageName} on ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}).")
                 installCrashReporter()
                 keyguardEventsHooked = installHooks(param.classLoader, KEYGUARD_STATE_EVENTS, keyguardEventHooker, "Unlock detection") > 0
@@ -294,14 +348,70 @@ class NoLockXposedModule : XposedModule() {
                 installHooks(param.classLoader, SHADE_SCRIM, shadeScrimHooker, "Shade background")
                 installHooks(param.classLoader, SYSTEM_UI_POWER_MENU, systemUiPowerMenuHooker, "Power menu (SystemUI)", everyRelease = true)
                 installHooks(param.classLoader, FAILED_UNLOCK_EVENTS, failedUnlockHooker, "Failed unlocks")
+                reportHandler.postDelayed({ startupGuard?.markStable() }, SYSTEM_UI_STABLE_MS)
+                startCrashTest(Reports.PROCESS_SYSTEM_UI)
             }
             moduleApplicationInfo.packageName -> installModuleStatusHook(param.classLoader)
         }
     }
 
     override fun onSystemServerStarting(param: SystemServerStartingParam) {
+        if (!enterStartupGuard(File(SYSTEM_SERVER_GUARD_FILE), Reports.PROCESS_SYSTEM_SERVER, SYSTEM_SERVER_MAX_QUICK_RESTARTS)) return
+        startCrashTest(Reports.PROCESS_SYSTEM_SERVER)
         installHooks(param.classLoader, SYSTEM_SERVER_POWER_MENU, systemServerPowerMenuHooker, "Power menu (system_server)", everyRelease = true)
         reportSystemServerStatus()
+    }
+
+    /**
+     * Counts this start of a hooked process (see [StartupGuard]). Returns false if the process has
+     * restarted too often too quickly: the module then stays out of it, says so in the log and,
+     * once it can, tells the app, which shows it with the crash reports.
+     */
+    private fun enterStartupGuard(file: File, process: String, maxQuickRestarts: Int): Boolean {
+        if (startupGuard != null) return startupGuard?.tripped != true
+        val stamp = runCatching { moduleApplicationInfo.sourceDir.let { "$it:${File(it).lastModified()}" } }.getOrDefault("")
+        val guard = StartupGuard(file, stamp, maxQuickRestarts)
+        startupGuard = guard
+        if (guard.enter()) return true
+        val processName = if (process == Reports.PROCESS_SYSTEM_UI) "System UI" else "System Framework"
+        val message = "Safe mode: $processName restarted ${guard.quickStarts} times in a row soon after starting, " +
+            "so NoLockQS stays out of it and the phone starts without its protections there. " +
+            "Update or reinstall NoLockQS to try again."
+        log(Log.ERROR, TAG, message)
+        layerStatus["Safe mode"] = "on, $processName restarted ${guard.quickStarts} times in a row"
+        reportSafeMode(process, message)
+        return false
+    }
+
+    /** Tells the app about safe mode once the process can send broadcasts (after boot completes). */
+    private fun reportSafeMode(process: String, message: String, attempt: Int = 0) {
+        reportHandler.postDelayed({
+            val booted = runCatching { systemPropertiesGet?.invoke(null, "sys.boot_completed", "") == "1" }.getOrDefault(false)
+            val context = systemContext()
+            if (booted && context != null) {
+                val intent = Intent(Reports.ACTION_CRASH)
+                    .putExtra(Reports.EXTRA_PROCESS, process)
+                    .putExtra(Reports.EXTRA_TIME, System.currentTimeMillis())
+                    .putExtra(Reports.EXTRA_WHERE, "safe mode")
+                    .putExtra(Reports.EXTRA_TRACE, message)
+                send(context, intent)
+                sendStatus(context, process)
+            } else if (attempt < STATUS_RETRIES) {
+                reportSafeMode(process, message, attempt + 1)
+            }
+        }, STATUS_RETRY_MS)
+    }
+
+    /** Debug builds only, see [CRASH_TEST_PROPERTY]: crashes this process on purpose, off any guarded thread. */
+    private fun startCrashTest(process: String) {
+        if (!BuildConfig.DEBUG) return
+        val target = runCatching { systemPropertiesGet?.invoke(null, CRASH_TEST_PROPERTY, "") as? String }.getOrNull()
+        if (target != process) return
+        log(Log.WARN, TAG, "Crash test: $process will crash in 5 s.")
+        Thread {
+            Thread.sleep(5_000)
+            throw IllegalStateException("NoLockQS crash test")
+        }.start()
     }
 
     /** The lock-state watchers belong to this generation's code: drop them, the next one starts its own. */
@@ -383,9 +493,13 @@ class NoLockXposedModule : XposedModule() {
     private fun watchLockState(context: Context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == Intent.ACTION_SCREEN_OFF) goingAwayUntil = 0L
-                if (intent.action == Intent.ACTION_USER_PRESENT) shownUntil = 0L
-                refreshQuickSettings()
+                try {
+                    if (intent.action == Intent.ACTION_SCREEN_OFF) goingAwayUntil = 0L
+                    if (intent.action == Intent.ACTION_USER_PRESENT) shownUntil = 0L
+                    refreshQuickSettings()
+                } catch (t: Throwable) {
+                    runCatching { reportCrash(t, "screen state receiver") }
+                }
             }
         }
         val filter = IntentFilter().apply {
@@ -764,7 +878,10 @@ class NoLockXposedModule : XposedModule() {
             val booted = runCatching { systemPropertiesGet?.invoke(null, "sys.boot_completed", "") == "1" }.getOrDefault(false)
             val context = systemContext()
             when {
-                booted && context != null -> sendStatus(context, Reports.PROCESS_SYSTEM_SERVER)
+                booted && context != null -> {
+                    sendStatus(context, Reports.PROCESS_SYSTEM_SERVER)
+                    reportHandler.postDelayed({ startupGuard?.markStable() }, SYSTEM_SERVER_STABLE_MS)
+                }
                 attempt < STATUS_RETRIES -> reportSystemServerStatus(attempt + 1)
             }
         }, STATUS_RETRY_MS)
