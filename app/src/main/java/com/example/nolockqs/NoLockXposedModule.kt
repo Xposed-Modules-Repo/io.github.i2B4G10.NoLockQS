@@ -1,6 +1,7 @@
 package com.example.nolockqs
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Application
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -178,6 +179,42 @@ class NoLockXposedModule : XposedModule() {
         /** system_server reports its hooks once boot completes; it checks this often, this many times. */
         const val STATUS_RETRY_MS = 15_000L
         const val STATUS_RETRIES = 60
+
+        /**
+         * System UI check: on some cold boots the framework (seen with Vector) starts System UI
+         * before it is ready to load modules, so System UI runs without NoLockQS and Quick
+         * Settings opens on the lock screen until System UI restarts. After boot, system_server
+         * (which is always hooked first) asks System UI with this ordered broadcast; a hooked
+         * System UI answers [PING_HOOKED]. Only the system can send it.
+         */
+        const val SYSTEM_UI_PING_ACTION = "io.github.i2B4G10.NoLockQS.action.PING"
+        const val PING_UNANSWERED = 0
+        const val PING_HOOKED = 1
+
+        /** How often system_server looks for boot completion before the check, and for how long. */
+        const val BOOT_POLL_MS = 2_000L
+        const val BOOT_POLL_RETRIES = 450
+
+        /** The check starts this long after boot completed and asks this many times, this far apart. */
+        const val SYSTEM_UI_CHECK_DELAY_MS = 10_000L
+        const val SYSTEM_UI_PING_TRIES = 3
+        const val SYSTEM_UI_PING_RETRY_MS = 5_000L
+
+        /** An answer that takes longer than this counts as none. */
+        const val SYSTEM_UI_PING_TIMEOUT_MS = 5_000L
+
+        /** After restarting System UI, it is asked again this much later. */
+        const val SYSTEM_UI_RESTART_SETTLE_MS = 20_000L
+
+        /**
+         * Boots in a row where restarting System UI didn't get the hooks in (System UI not in the
+         * scope, or in safe mode): after this many, the check only reports, until the app is
+         * updated or reinstalled, so a phone is never restarted for nothing at every boot.
+         */
+        const val SYSTEM_UI_MAX_FUTILE_RESTARTS = 2
+
+        /** Where system_server counts those boots, next to its startup guard. */
+        const val SYSTEM_UI_CHECK_FILE = "/data/system/nolockqs_systemui_check"
 
         /** Methods that open the power menu in system_server, keyed by declaring class. */
         val SYSTEM_SERVER_POWER_MENU = mapOf(
@@ -360,6 +397,7 @@ class NoLockXposedModule : XposedModule() {
         startCrashTest(Reports.PROCESS_SYSTEM_SERVER)
         installHooks(param.classLoader, SYSTEM_SERVER_POWER_MENU, systemServerPowerMenuHooker, "Power menu (system_server)", everyRelease = true)
         reportSystemServerStatus()
+        startSystemUiCheck()
     }
 
     /**
@@ -369,8 +407,7 @@ class NoLockXposedModule : XposedModule() {
      */
     private fun enterStartupGuard(file: File, process: String, maxQuickRestarts: Int): Boolean {
         if (startupGuard != null) return startupGuard?.tripped != true
-        val stamp = runCatching { moduleApplicationInfo.sourceDir.let { "$it:${File(it).lastModified()}" } }.getOrDefault("")
-        val guard = StartupGuard(file, stamp, maxQuickRestarts)
+        val guard = StartupGuard(file, moduleStamp(), maxQuickRestarts)
         startupGuard = guard
         if (guard.enter()) return true
         val processName = if (process == Reports.PROCESS_SYSTEM_UI) "System UI" else "System Framework"
@@ -449,6 +486,9 @@ class NoLockXposedModule : XposedModule() {
      */
     private var statusBar: Any? = null
     private var lockReceiver: BroadcastReceiver? = null
+
+    /** Answers system_server's [SYSTEM_UI_PING_ACTION] in a hooked System UI. Main thread only. */
+    private var pingReceiver: BroadcastReceiver? = null
     private var lockListener: Any? = null
     private var settingsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
@@ -476,6 +516,7 @@ class NoLockXposedModule : XposedModule() {
             // A context of its own comes with its own service cache, hence its own manager.
             statusBar = runCatching { context.createConfigurationContext(context.resources.configuration).getSystemService("statusbar") }.getOrNull()
             watchLockState(context)
+            answerSystemUiPings(context)
             log(Log.INFO, TAG, "Quick Settings: following the lock state (lock listener=${lockListener != null}, unlock detection=${if (keyguardEventsHooked) "System UI events" else "1 s re-check"}).")
             layerStatus["Quick Settings guard"] = "active, lock listener ${if (lockListener != null) "yes" else "no"}, " +
                 if (keyguardEventsHooked) "unlocks seen as they happen" else "unlocks seen by a 1 s re-check"
@@ -529,6 +570,8 @@ class NoLockXposedModule : XposedModule() {
         mainHandler.removeCallbacks(lockRecheck)
         if (quickSettingsDisabled == true) setQuickSettingsDisabled(false)
         lockReceiver?.let { runCatching { context.unregisterReceiver(it) } }
+        pingReceiver?.let { runCatching { context.unregisterReceiver(it) } }
+        pingReceiver = null
         (lockListener as? KeyguardManager.KeyguardLockedStateListener)?.let { listener ->
             runCatching { context.getSystemService(KeyguardManager::class.java).removeKeyguardLockedStateListener(listener) }
         }
@@ -886,6 +929,142 @@ class NoLockXposedModule : XposedModule() {
             }
         }, STATUS_RETRY_MS)
     }
+
+    // ---------------------------------------------------------------------------------------
+    // System UI check: restarts System UI once if the framework started it without the module
+    // ---------------------------------------------------------------------------------------
+
+    /** In System UI: tells system_server's check that the hooks are in. */
+    private fun answerSystemUiPings(context: Context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (isOrderedBroadcast) resultCode = PING_HOOKED
+            }
+        }
+        // Not exported: only the system (and System UI itself) can reach it.
+        runCatching { context.registerReceiver(receiver, IntentFilter(SYSTEM_UI_PING_ACTION), Context.RECEIVER_NOT_EXPORTED) }
+            .onSuccess { pingReceiver = receiver }
+            .onFailure { log(Log.WARN, TAG, "System UI check: could not answer it", it) }
+    }
+
+    /** In system_server: waits for boot to complete, then checks System UI once. */
+    private fun startSystemUiCheck(attempt: Int = 0) {
+        reportHandler.postDelayed({
+            val booted = runCatching { systemPropertiesGet?.invoke(null, "sys.boot_completed", "") == "1" }.getOrDefault(false)
+            when {
+                booted -> reportHandler.postDelayed({ checkSystemUi(1, restarted = false) }, SYSTEM_UI_CHECK_DELAY_MS)
+                attempt < BOOT_POLL_RETRIES -> startSystemUiCheck(attempt + 1)
+            }
+        }, BOOT_POLL_MS)
+    }
+
+    /**
+     * Asks System UI whether it is hooked, up to [SYSTEM_UI_PING_TRIES] times. If it never answers,
+     * restarts it once (Android brings System UI straight back, this time with the module) and
+     * asks again. Runs on [reportHandler].
+     */
+    private fun checkSystemUi(tryNumber: Int, restarted: Boolean) {
+        if (!isProtectionEnabled()) {
+            setSystemUiCheckStatus("off, protections paused")
+            return
+        }
+        val context = systemContext() ?: return
+        val process = systemUiProcess(context)
+        if (process == null) {
+            if (tryNumber < SYSTEM_UI_PING_TRIES) reportHandler.postDelayed({ checkSystemUi(tryNumber + 1, restarted) }, SYSTEM_UI_PING_RETRY_MS)
+            else setSystemUiCheckStatus("System UI not running")
+            return
+        }
+        pingSystemUi(context, process) { hooked ->
+            when {
+                hooked -> {
+                    if (restarted) {
+                        log(Log.INFO, TAG, "System UI check: System UI is hooked after the restart.")
+                        writeFutileRestarts(0)
+                        setSystemUiCheckStatus("System UI started without NoLockQS at boot, restarted it once, hooked now")
+                    } else {
+                        if (readFutileRestarts() != 0) writeFutileRestarts(0)
+                        setSystemUiCheckStatus("System UI hooked at boot")
+                    }
+                }
+                tryNumber < SYSTEM_UI_PING_TRIES ->
+                    reportHandler.postDelayed({ checkSystemUi(tryNumber + 1, restarted) }, SYSTEM_UI_PING_RETRY_MS)
+                restarted -> {
+                    val futile = readFutileRestarts() + 1
+                    writeFutileRestarts(futile)
+                    log(Log.ERROR, TAG, "System UI check: System UI is still not hooked after a restart ($futile boot(s) in a row). Is System UI in NoLockQS's scope?")
+                    setSystemUiCheckStatus("System UI not hooked, even after a restart; check that System UI is in the scope")
+                }
+                readFutileRestarts() >= SYSTEM_UI_MAX_FUTILE_RESTARTS -> {
+                    log(Log.WARN, TAG, "System UI check: System UI is not hooked; a restart didn't help on the last boots, so it isn't restarted again.")
+                    setSystemUiCheckStatus("System UI not hooked, not restarted (restarts didn't help before); check that System UI is in the scope")
+                }
+                else -> {
+                    log(Log.WARN, TAG, "System UI check: System UI (pid ${process.pid}) started without NoLockQS, restarting it once.")
+                    android.os.Process.killProcess(process.pid)
+                    reportHandler.postDelayed({ checkSystemUi(1, restarted = true) }, SYSTEM_UI_RESTART_SETTLE_MS)
+                }
+            }
+        }
+    }
+
+    /** System UI's main process, as the activity manager lists it. */
+    private fun systemUiProcess(context: Context): ActivityManager.RunningAppProcessInfo? = runCatching {
+        context.getSystemService(ActivityManager::class.java).runningAppProcesses
+            ?.firstOrNull { it.processName in SYSTEM_UI_PACKAGES }
+    }.getOrNull()
+
+    /** Sends the ping to [process] and calls [answer] on [reportHandler] with whether it said it is hooked. */
+    @SuppressLint("MissingPermission") // Runs in system_server, as the system.
+    private fun pingSystemUi(context: Context, process: ActivityManager.RunningAppProcessInfo, answer: (Boolean) -> Unit) {
+        var answered = false
+        val timeout = Runnable {
+            if (!answered) {
+                answered = true
+                answer(false)
+            }
+        }
+        val result = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (answered) return
+                answered = true
+                reportHandler.removeCallbacks(timeout)
+                answer(resultCode == PING_HOOKED)
+            }
+        }
+        val intent = Intent(SYSTEM_UI_PING_ACTION)
+            .setPackage(process.processName)
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND or Intent.FLAG_RECEIVER_REGISTERED_ONLY)
+        val sent = runCatching {
+            context.sendOrderedBroadcastAsUser(intent, UserHandle.getUserHandleForUid(process.uid), null, result, reportHandler, PING_UNANSWERED, null, null)
+        }
+        if (sent.isFailure) {
+            log(Log.WARN, TAG, "System UI check: could not ask System UI", sent.exceptionOrNull())
+            answered = true
+            return
+        }
+        reportHandler.postDelayed(timeout, SYSTEM_UI_PING_TIMEOUT_MS)
+    }
+
+    private fun setSystemUiCheckStatus(state: String) {
+        layerStatus["System UI check"] = state
+        sendStatus(systemContext(), Reports.PROCESS_SYSTEM_SERVER)
+    }
+
+    /** Boots in a row where a restart didn't help, for the installed module; 0 after an update. */
+    private fun readFutileRestarts(): Int = runCatching {
+        val lines = File(SYSTEM_UI_CHECK_FILE).readLines()
+        if (lines[0] == moduleStamp()) lines[1].trim().toInt() else 0
+    }.getOrDefault(0)
+
+    private fun writeFutileRestarts(count: Int) {
+        runCatching { File(SYSTEM_UI_CHECK_FILE).writeText("${moduleStamp()}\n$count\n") }
+            .onFailure { log(Log.WARN, TAG, "System UI check: could not save its state", it) }
+    }
+
+    /** Identifies the installed module: its APK's path and time. */
+    private fun moduleStamp(): String =
+        runCatching { moduleApplicationInfo.sourceDir.let { "$it:${File(it).lastModified()}" } }.getOrDefault("")
 
     /**
      * Sends a report to the app's [Reports.RECEIVER_CLASS] in the current user, reaching it even
