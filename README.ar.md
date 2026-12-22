@@ -13,7 +13,7 @@
 **الهاتف المقفل يجب أن يبقى مقفلًا.**<br>
 يخفي الإعدادات السريعة وقائمة التشغيل على شاشة القفل، ويخبرك حين يحاول أحدهم الوصول إليها.
 
-[![أحدث إصدار](https://img.shields.io/badge/release-v2.19-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
+[![أحدث إصدار](https://img.shields.io/badge/release-v2.20-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
 [![التنزيلات](https://img.shields.io/badge/downloads-2.5k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
 [![ما الجديد](https://img.shields.io/badge/what's%20new-changelog-6650A4)](https://2b-4g10.github.io/NoLockQS/)
 [![Android 15 فأحدث](https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white)](#-ابدأ)
