@@ -8,124 +8,90 @@
 
 <img src=".github/assets/banner.png" width="100%" alt="NoLockQS">
 
-# مشروع NoLockQS 🔐🚫
+# NoLockQS
 
 **الهاتف المقفل يجب أن يبقى مقفلًا.**<br>
-يخفي NoLockQS الإعدادات السريعة وقائمة التشغيل على شاشة القفل، ويخبرك حين يحاول أحدهم الوصول إليها. 🕵️
+يخفي الإعدادات السريعة وقائمة التشغيل على شاشة القفل، ويخبرك حين يحاول أحدهم الوصول إليها.
 
 [![أحدث إصدار](https://img.shields.io/badge/release-v2.19-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
 [![التنزيلات](https://img.shields.io/badge/downloads-2.5k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
 [![ما الجديد](https://img.shields.io/badge/what's%20new-changelog-6650A4)](https://2b-4g10.github.io/NoLockQS/)
-[![Android 15 فأحدث](https://img.shields.io/badge/Android-15%2B-3E5C7B?logo=android&logoColor=white)](#-المتطلبات)
-[![اللغات](https://img.shields.io/badge/languages-EN%20%C2%B7%20AR%20%C2%B7%20ZH-3E5C7B)](#-ما-الذي-تحصل-عليه)
+[![Android 15 فأحدث](https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white)](#-ابدأ)
+[![الخصوصية](https://img.shields.io/badge/privacy-no%20internet%20%C2%B7%20no%20tracking-2E7D32)](#-المزايا)
 [![الترخيص](https://img.shields.io/badge/license-Proprietary-3E5C7B)](LICENSE)
-<br>
-[![Android بصلاحيات الروت](https://img.shields.io/badge/Rooted-Android-00AF9C?logo=magisk&logoColor=white)](#-المتطلبات)
-[![وحدة Xposed](https://img.shields.io/badge/Xposed-Vector%20%C2%B7%20LSPosed-6650A4)](#-التثبيت)
-[![مُختبر على Android 17](https://img.shields.io/badge/tested-Android%2015%20%C2%B7%2016%20%C2%B7%2017-3DDC84?logo=android&logoColor=white)](#-أنظمة-rom-أخرى)
-[![Pixel](https://img.shields.io/badge/Pixel-ready-4285F4?logo=google&logoColor=white)](#-أنظمة-rom-أخرى)
-[![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?logo=kotlin&logoColor=white)](app/src/main/java)
-[![الخصوصية](https://img.shields.io/badge/privacy-no%20internet%20%C2%B7%20no%20tracking-2E7D32)](#-ما-الذي-تحصل-عليه)
 
 <img src=".github/assets/screenshots/home-dark.png" width="200" alt="الشاشة الرئيسية، الوضع الداكن">&nbsp;
-<img src=".github/assets/screenshots/history-dark.png" width="200" alt="المحاولات المحظورة، لكل منها أيقونتها الخاصة">&nbsp;
+<img src=".github/assets/screenshots/history-dark.png" width="200" alt="المحاولات المحظورة">&nbsp;
 <img src=".github/assets/screenshots/home-light.png" width="200" alt="الشاشة الرئيسية، الوضع الفاتح">&nbsp;
 <img src=".github/assets/screenshots/history-ar.png" width="200" alt="العربية، من اليمين إلى اليسار">
 
 </div>
 
-## 🤔 لماذا
+يخطف اللصوص الهاتف المقفل ويتجهون مباشرة إلى لوحة السحب: وضع الطيران، ثم إطفاء الهاتف، ثم يختفون. يغلق NoLockQS هذه الأبواب ما دام الهاتف مقفلًا، ويترك كل ما عداها على حاله.
 
-يخطف اللصوص الهاتف المقفل ويتجهون مباشرة إلى لوحة السحب للأسفل: تشغيل وضع الطيران، وإيقاف البيانات، وإطفاء الهاتف، ثم يختفون. يغلق NoLockQS هذه الأبواب ما دام الهاتف مقفلًا، ويترك كل ما عداها على حاله.
+## ✨ المزايا
 
-## ✨ ما الذي تحصل عليه
+- 🧱 **لا إعدادات سريعة أثناء القفل.** لا مربعات، ولا تستطيع التطبيقات فتحها أيضًا. الإشعارات تعمل كالمعتاد.
+- ⏻ **لا قائمة تشغيل أثناء القفل.** لا يمكن إطفاء الهاتف أو إعادة تشغيله من شاشة القفل.
+- 🔔 **تنبيهات صامتة وسجل.** المحاولات المحظورة ومحاولات الفتح الفاشلة (رمز PIN، النمط، كلمة المرور، البصمة، الوجه) تظهر لك بعد أن *تفتح* هاتفك. يُحفظ الوقت والنوع فقط.
+- ⚡ **فوري.** يعود كل شيء لحظة فتح القفل.
+- 🛟 **الوضع الآمن.** إن ظلت واجهة النظام تعيد التشغيل، يتنحى NoLockQS من تلقاء نفسه.
+- 🌓 **سمة فاتحة أو داكنة أو حسب النظام**، بالعربية والإنجليزية والصينية المبسطة.
+- 🔒 **خصوصية.** بلا إذن إنترنت وبلا تتبع.
 
-| | |
-|---|---|
-| 🧱 **لا إعدادات سريعة أثناء القفل** | لا مربعات ولا مفاتيح تبديل، ولا تستطيع التطبيقات فتحها أيضًا. وتبقى الإشعارات قابلة للفتح والتوسيع. |
-| ⏻ **لا قائمة تشغيل أثناء القفل** | لا يمكن إطفاء الهاتف أو إعادة تشغيله من شاشة القفل. |
-| 🎚️ **القرار لك** | شغّل كل حماية أو أوقفها بضغطة واحدة، وكذلك التنبيهات. |
-| ⚡ **فتح فوري** | يعود كل شيء لحظة فتح القفل، ويُقفل من جديد بالسرعة نفسها. |
-| 🔔 **تنبيهات وسجل** | اطّلع على كل محاولة محظورة لقائمة التشغيل أو طلب للإعدادات السريعة وكل فتح فاشل مع وقتها (السحب العادي للأسفل يعرض الإشعارات فقط ولا يُسجَّل). ينتظر التنبيه الصامت حتى تفتح *أنت* القفل، فلا يُنبَّه اللص أبدًا. |
-| 🕵️ **ومحاولات الفتح الفاشلة أيضًا** | رمز PIN خاطئ 🔢، أو نمط، أو كلمة مرور 🔑، أو بصمة 👆، أو وجه 🙂، ولكل منها أيقونة ملوّنة خاصة. لا يُحفظ إلا الوقت والنوع، ولا يُحفظ أبدًا ما أُدخل. |
-| 🫧 **تصميم زجاجي** | بطاقات زجاجية شبه شفافة فوق ألوان ناعمة متوهجة. ✨ |
-| 🌓 **فاتح أو داكن أو مثل الجهاز** | بضغطة واحدة، ويُطبَّق فورًا. |
-| 🌍 **English · العربية · 简体中文** | عربية كاملة من اليمين إلى اليسار، إضافة إلى الصينية المبسطة. |
-| 🩺 **تشخيص بضغطة واحدة** | تقرير جاهز للمشاركة حين يحدث خلل. |
-| 🐞 **تقارير الأعطال** | إن واجه NoLockQS خطأً، تفتح ضغطة واحدة بلاغًا في GitHub مُعبّأً لتراجعه وترسله. والعطل نفسه من الجميع يُجمَع في بلاغ واحد. |
-| 🛟 **الوضع الآمن** | إذا ظلت واجهة النظام أو الهاتف يعيدان التشغيل، يتنحّى NoLockQS من تلقاء نفسه، قبل خطوات الإنقاذ في أندرويد بوقت طويل. [كيف يعمل](#-آمن-من-الأساس) |
-| 🆕 **جاهز لتحديث Android 17 QPR2** | تبقى الإعدادات السريعة محظورة على أحدث إصدارات Pixel، التي تفتحها من مسار جديد. |
-| 🔒 **خصوصية** | لا إذن بالوصول إلى الإنترنت، ولا تتبع. كل شيء يبقى على هاتفك. |
+## 🚀 ابدأ
 
-## 📋 المتطلبات
+تحتاج إلى هاتف مروّت بنظام **Android 15 أو أحدث** (هاتف Pixel، أو روم بواجهة نظام قريبة من الأصلية) و**Vector 2.2 أو أحدث**.
 
-- 📱 هاتف بصلاحيات الروت يعمل بنظام Android 15 أو أحدث (مُختبر على Android 15-17، بما في ذلك تحديث Android 17 QPR2): هاتف Pixel، أو ROM بواجهة نظام (System UI) قريبة من الأصلية (AOSP)
-- 🚀 Vector 2.2 أو أحدث
+1. ثبّت ملف APK من [أحدث إصدار](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest).
+2. في Vector، فعّل **NoLockQS** مع النطاق **واجهة النظام** و**إطار النظام**.
+3. أعد التشغيل. سيعرض التطبيق **الوحدة مفعّلة**.
+4. اسمح بالإشعارات لتصلك التنبيهات.
 
-> **❗ مهم**
->
-> يحتاج **Android 17** إلى Magisk 31.0 أو أحدث، وإصدار canary من Vector (3112 أو أحدث). لا يحمّل Magisk 30.7 ولا Vector 2.2 المستقر الوحدات على Android 17.
+> [!IMPORTANT]
+> **Android 17** يحتاج إلى Magisk 31.0 أو أحدث وإصدار canary من Vector (‏3112 أو أحدث).
 
-### 🧩 أنظمة ROM أخرى
+<details>
+<summary>🧩 <b>رومات أخرى</b></summary>
 
-يعمل NoLockQS على واجهة النظام الأصلية (AOSP)، لذا كلما كان الـ ROM أقرب إلى الأصل، كانت النتيجة أفضل.
+| | الرومات |
+|:---:|---|
+| ✅ مُختبر | Pixel على Android 17 (QPR2)؛ ومحاكيات Android 15 و16 و17 |
+| 🟡 يُفترض أن يعمل | LineageOS وcrDroid وEvolution X وغيرها من الرومات المبنية على AOSP |
+| ❌ غير مدعوم | Samsung One UI وXiaomi HyperOS / MIUI وOPPO ColorOS وOnePlus OxygenOS وvivo OriginOS |
 
-| الحالة | أنظمة ROM | ملاحظات |
-|:---:|---|---|
-| ✅<br>**مُختبر** | ![Pixel](https://img.shields.io/badge/Pixel-4285F4?style=for-the-badge&logo=google&logoColor=white) | هاتف Pixel على Android 17 (QPR2)، ومحاكيات Android 15 و16 و17 |
-| 🟡<br>**يُفترض أن يعمل** | ![LineageOS](https://img.shields.io/badge/LineageOS-167C80?style=for-the-badge&logo=lineageos&logoColor=white) ![crDroid](https://img.shields.io/badge/crDroid-3DDC84?style=for-the-badge&logo=android&logoColor=white) ![Evolution X](https://img.shields.io/badge/Evolution_X-8E24AA?style=for-the-badge&logo=android&logoColor=white) ![أنظمة AOSP أخرى](https://img.shields.io/badge/Other_AOSP_ROMs-5F6368?style=for-the-badge&logo=android&logoColor=white) | شيفرة واجهة النظام نفسها الموجودة في Android الأصلي، ولم يُختبر بعد على جهاز حقيقي |
-| ❌<br>**غير مدعوم** | ![Samsung One UI](https://img.shields.io/badge/Samsung_One_UI-1428A0?style=for-the-badge&logo=samsung&logoColor=white) ![Xiaomi HyperOS / MIUI](https://img.shields.io/badge/Xiaomi_HyperOS_%2F_MIUI-FF6900?style=for-the-badge&logo=xiaomi&logoColor=white) ![OPPO ColorOS](https://img.shields.io/badge/OPPO_ColorOS-2D683D?style=for-the-badge&logo=oppo&logoColor=white) ![OnePlus OxygenOS](https://img.shields.io/badge/OnePlus_OxygenOS-F5010C?style=for-the-badge&logo=oneplus&logoColor=white) ![vivo OriginOS](https://img.shields.io/badge/vivo_OriginOS-415FFF?style=for-the-badge&logo=vivo&logoColor=white) | تستبدل لوحة الإعدادات السريعة بلوحتها الخاصة، والأرجح أن NoLockQS لا يصل إليها |
+لست على Pixel؟ اقفل الهاتف وجرّب السحب للأسفل. إن فُتحت اللوحة، أرسل **تقرير التشخيص**.
 
-لا تستخدم Pixel؟ اقفل الهاتف وجرّب السحب للأسفل. إن فُتحت اللوحة، فأرسل **تقرير التشخيص**.
+</details>
 
-## 🚀 التثبيت
+<details>
+<summary>🛟 <b>آمن من الأساس</b></summary>
 
-1. نزّل ملف APK من [أحدث إصدار](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest) وثبّته.
-2. افتح Vector، وفعّل **NoLockQS**، وحدّد النطاق الذي يطلبه: **واجهة النظام** (System UI) و**إطار النظام** (System Framework).
-3. أعد التشغيل. سيعرض التطبيق **الوحدة مفعّلة** وتكون الحماية قيد العمل. وإن ظهرت **النطاق غير مكتمل**، فاضغط على البطاقة لإضافة ما ينقص.
-4. اسمح بالإشعارات حين يطلبها التطبيق، لتصلك التنبيهات.
+- أخطاء NoLockQS نفسه لا توقف واجهة النظام ولا الهاتف أبدًا: كل خطّاف يعود إلى سلوك Android الأصلي ويحفظ الخطأ لتقرير الأعطال.
+- إن أعادت واجهة النظام التشغيل 3 مرات متتالية (أو الهاتف كله مرتين)، يبتعد NoLockQS عنها حتى تحدّثه أو تعيد تثبيته، قبل خطوات الإنقاذ في Android بوقت طويل.
+- إن شغّل Vector واجهة النظام مبكرًا جدًا عند الإقلاع، يعيد NoLockQS تشغيلها مرة واحدة لتعود حماية شاشة القفل.
+- ما زالت المشكلة قائمة؟ أقلع في الوضع الآمن لأندرويد (اضغط **خفض الصوت** مطولًا) وعطّل NoLockQS في Vector، أو نفّذ `adb shell su -c 'setprop persist.sys.nolockqs.enabled false'`.
 
-> **💡 نصيحة**
->
-> هناك ما لا يعمل؟ راجع [المساعدة والدعم](#-المساعدة-والدعم).
+</details>
 
-## 🛟 آمن من الأساس
+## 🆘 المساعدة
 
-لا يمكن لـ NoLockQS أن يُوقع هاتفك في حلقة إعادة تشغيل:
-
-- **أخطاؤه لا توقف واجهة النظام ولا إطار النظام أبدًا.** إذا تعثّر كود NoLockQS، يعود كل تعديل إلى سلوك أندرويد الأصلي، ويُحفظ الخطأ لتقرير الأعطال.
-- **الوضع الآمن.** إذا أُعيد تشغيل واجهة النظام 3 مرات متتالية بعد بدئها بقليل، أو إطار النظام (أي الهاتف كله) مرتين، يبتعد NoLockQS عنه ويبدأ الهاتف كأنه غير مثبّت. ومهما كان السبب، يتوقف قبل خطوات الإنقاذ في أندرويد بوقت كافٍ، وهي خطوات قد تنتهي بطلب إعادة ضبط المصنع. يعرض التطبيق ذلك تحت **تقارير الأعطال**؛ حدّث NoLockQS أو أعد تثبيته لتعود الحماية.
-- **تفويت عند الإقلاع.** قد يبدأ Vector واجهة النظام قبل لحظة من قدرته على تحميل الوحدات. يفحص NoLockQS واجهة النظام بعد كل إقلاع بقليل، ويعيد تشغيلها مرة واحدة إن بدأت من دونه، فتعود حماية شاشة القفل خلال نصف دقيقة تقريبًا.
-- **ما زالت المشكلة قائمة؟** شغّل الهاتف في الوضع الآمن لأندرويد (اضغط مطولًا على **خفض الصوت** أثناء الإقلاع) لتعطيل كل وحدات Magisk ومنها Vector، ثم عطّل NoLockQS في Vector. وعبر adb، يوقف الأمر `adb shell su -c 'setprop persist.sys.nolockqs.enabled false'` كل أشكال الحماية فورًا.
-
-## 🆘 المساعدة والدعم
-
-| | |
-|---|---|
-| 🩺 **هناك ما لا يعمل؟** | افتح التطبيق، واضغط **استكشاف الأخطاء ← تقرير التشخيص**، وأرفقه مع [بلاغ جديد](https://github.com/2B-4G10/NoLockQS/issues/new). اذكر ما فعلته وما حدث. |
-| 🐞 **تعطّل NoLockQS؟** | افتح **استكشاف الأخطاء ← تقارير الأعطال** واضغط **أبلغ في GitHub**. يُعبّأ البلاغ نيابةً عنك، ولا يغادر هاتفك شيء حتى ترسله بنفسك. |
-| 🔓 **ما زالت الإعدادات السريعة تُفتح؟** | أخبرنا بهاتفك ونظام الـ ROM وإصدار أندرويد في [بلاغ جديد](https://github.com/2B-4G10/NoLockQS/issues/new)، مع تقرير التشخيص. ثغرات التجاوز تُصلَح أولًا. |
-| 🆕 **ما الذي تغيّر؟** | ملاحظات كل إصدار في صفحة [ما الجديد](https://2b-4g10.github.io/NoLockQS/). |
-| 🔔 **تابع الإصدارات الجديدة** | ⭐ أضف نجمة لهذا المستودع، أو اضغط **Watch ← Custom ← Releases**. ومتجر الوحدات في Vector يعرض كل تحديث أيضًا. |
-
-## 📜 الترخيص
-
-© 2026 Faisal AlDossary. جميع الحقوق محفوظة.
-
-NoLockQS برنامج مملوك: يحق لك تثبيته واستخدامه على أجهزتك الخاصة، لكن لا يحق لك إعادة توزيعه أو تعديله أو إعادة تحزيمه. راجع [الترخيص](LICENSE) للاطلاع على الشروط كاملة.
+- 🩺 **هناك خلل؟** في التطبيق اضغط **تقرير التشخيص ← إنشاء** وأرفقه في [بلاغ جديد](https://github.com/2B-4G10/NoLockQS/issues/new) مع اسم هاتفك والروم وإصدار Android.
+- 🐞 **تعطل التطبيق؟** اضغط **أبلغ في GitHub** في بطاقة الأعطال. لا يغادر شيء هاتفك حتى ترسله بنفسك.
+- 🔔 **التحديثات:** راجع صفحة [ما الجديد](https://2b-4g10.github.io/NoLockQS/)، أو أضف ⭐ نجمة واضغط **Watch ← Releases**.
 
 <div align="center">
 
-## ❤️ ادعم NoLockQS
+## ❤️ الدعم
 
-NoLockQS مجاني، بلا إعلانات ولا تتبع، ويصنعه مطوّر واحد.<br>
-إن كان يحمي هاتفك، يمكنك دعم عمله على [Patreon](https://www.patreon.com/c/Dossary) أو [Ko-fi](https://ko-fi.com/Q8G429G7HX). والنجمة ⭐ تساعد أيضًا!
+مجاني، بلا إعلانات ولا تتبع، ويصنعه مطوّر واحد.
 
 [![ادعمني على Patreon](https://img.shields.io/badge/Support_me_on_Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/Dossary)
 [![ادعمني على Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72A4F2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/Q8G429G7HX)
 
-<a href="https://github.com/2B-4G10"><img src="app/src/main/res/drawable-nodpi/developer_logo.png" width="64" alt="2B-4G10"></a>
+<a href="https://github.com/2B-4G10"><img src="app/src/main/res/drawable-nodpi/developer_logo.png" width="56" alt="2B-4G10"></a>
 
+© 2026 Faisal AlDossary · [ترخيص مملوك](LICENSE): مجاني للاستخدام، دون إعادة توزيع أو تعديل.<br>
 **صُنع في السعودية 🇸🇦**
 
 </div>
