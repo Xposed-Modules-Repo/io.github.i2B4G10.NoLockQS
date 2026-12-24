@@ -32,6 +32,7 @@ Thieves grab a locked phone and go straight for the pull-down: airplane mode on,
 - 🧱 **No Quick Settings when locked.** No tiles, and apps can't open them either. Notifications still work.
 - ⏻ **No power menu when locked.** The phone can't be switched off or restarted from the lock screen.
 - 🔔 **Silent alerts and history.** Blocked attempts and failed unlocks (PIN, pattern, password, fingerprint, face), shown once *you* unlock. Only the time and kind are saved.
+- 📸 **Intruder photo** (opt-in). After a failed unlock, the front camera silently takes a photo, named with the date and time, kept in the history on your phone. View, save or delete it.
 - ⚡ **Instant.** Everything's back the moment you unlock.
 - 🛟 **Safe mode.** If System UI keeps restarting, NoLockQS steps aside by itself.
 - 🌓 **Light, dark or system theme**, in English, العربية and 简体中文.
