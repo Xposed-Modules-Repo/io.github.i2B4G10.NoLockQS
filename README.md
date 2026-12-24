@@ -6,46 +6,127 @@
 
 <img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/banner.png" width="100%" alt="NoLockQS: a locked phone should stay locked">
 
-# NoLockQS
-
-**A locked phone should stay locked.**<br>
-Hides Quick Settings and the power menu on the lock screen, and tells you when someone tries.
+[![Download APK](https://img.shields.io/badge/Download_APK-DD0E1C?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
+[![What's new](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge)](https://2b-4g10.github.io/NoLockQS/)
 
 [![Latest release](https://img.shields.io/badge/release-v3.1-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
 [![Downloads](https://img.shields.io/badge/downloads-2.7k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
-[![What's new](https://img.shields.io/badge/what's%20new-changelog-6650A4)](https://2b-4g10.github.io/NoLockQS/)
-[![Android 15+](https://img.shields.io/badge/Android-15%2B-3DDC84?logo=android&logoColor=white)](#-get-started)
+[![Android 15+](https://img.shields.io/badge/Android-15%20%C2%B7%2016%20%C2%B7%2017-3DDC84?logo=android&logoColor=white)](#-get-started)
 [![Private](https://img.shields.io/badge/privacy-no%20internet%20%C2%B7%20no%20tracking-2E7D32)](#-features)
 [![License](https://img.shields.io/badge/license-Proprietary-3E5C7B)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/blob/main/LICENSE)
 
-<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/screenshots/home-dark.png" width="200" alt="Home screen, dark">&nbsp;
-<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/screenshots/history-dark.png" width="200" alt="Blocked attempts">&nbsp;
-<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/screenshots/home-light.png" width="200" alt="Home screen, light">&nbsp;
-<img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/screenshots/history-ar.png" width="200" alt="Arabic, right to left">
-
 </div>
 
-Thieves grab a locked phone and go straight for the pull-down: airplane mode on, power off, gone. NoLockQS shuts those doors while the phone is locked and leaves everything else alone.
+<br>
+
+> [!CAUTION]
+> **Thieves grab a locked phone and go straight for the pull-down:** airplane mode on, power off, gone. NoLockQS shuts those doors while the phone is locked and leaves everything else alone.
+
+## 🔐 Before and after
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/before-after.png" width="100%" alt="Left: the pull-down opens on the lock screen, airplane mode and the power button within reach. Right: with NoLockQS the pull-down stays shut and notifications still show.">
+</p>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ❌ Without NoLockQS
+
+Anyone holding your locked phone can pull down Quick Settings, turn on airplane mode or hold the power button, and your phone drops off the map.
+
+</td>
+<td width="50%" valign="top">
+
+### ✅ With NoLockQS
+
+The pull-down stays shut, the power menu won't open and apps can't open the panel either. Notifications still show, and it all comes back the moment you unlock.
+
+</td>
+</tr>
+</table>
+
+<p align="center">
+  🔒 <b>Locked</b> &nbsp;➜&nbsp; 🚫 <b>Pull-down blocked</b> &nbsp;➜&nbsp; 🔔 <b>Attempt logged</b> &nbsp;➜&nbsp; 🔓 <b>You unlock and see it</b>
+</p>
 
 ## ✨ Features
 
-- 🧱 **No Quick Settings when locked.** No tiles, and apps can't open them either. Notifications still work.
-- ⏻ **No power menu when locked.** The phone can't be switched off or restarted from the lock screen.
-- 🔔 **Silent alerts and history.** Blocked attempts and failed unlocks (PIN, pattern, password, fingerprint, face), shown once *you* unlock. Only the time and kind are saved.
-- 📸 **Intruder photo** (opt-in). After a failed unlock, the front camera silently takes a photo, named with the date and time, kept in the history on your phone. View, save or delete it.
-- ⚡ **Instant.** Everything's back the moment you unlock.
-- 🛟 **Safe mode.** If System UI keeps restarting, NoLockQS steps aside by itself.
-- 🌓 **Light, dark or system theme**, in English, العربية and 简体中文.
-- 🔒 **Private.** No internet permission, no tracking.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+#### 🧱 No Quick Settings when locked
+No tiles, and apps can't open them either. Notifications still work.
+
+</td>
+<td width="50%" valign="top">
+
+#### ⏻ No power menu when locked
+The phone can't be switched off or restarted from the lock screen.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+#### 🔔 Silent alerts and history
+Blocked attempts and failed unlocks (PIN, pattern, password, fingerprint, face), shown once *you* unlock. Only the time and kind are saved.
+
+</td>
+<td valign="top">
+
+#### 📸 Intruder photo <sub>opt-in</sub>
+After a failed unlock, the front camera silently takes a photo, named with the date and time, kept in the history on your phone. View, save or delete it.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+#### ⚡ Instant
+Everything's back the moment you unlock.
+
+</td>
+<td valign="top">
+
+#### 🛟 Safe mode
+If System UI keeps restarting, NoLockQS steps aside by itself.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+#### 🌓 Light, dark or system
+In English, العربية and 简体中文.
+
+</td>
+<td valign="top">
+
+#### 🔒 Private
+No internet permission, no tracking.
+
+</td>
+</tr>
+</table>
+
+## 📱 Take a look
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/main/.github/assets/showcase.png" width="100%" alt="NoLockQS in light and dark, the blocked attempts history, and Arabic right to left">
+</p>
 
 ## 🚀 Get started
 
-You need a rooted phone on **Android 15 or newer** (a Pixel, or a ROM with near-stock System UI) and **Vector 2.2+**.
+> [!NOTE]
+> **You need** a rooted phone on **Android 15 or newer** (a Pixel, or a ROM with near-stock System UI) and **Vector 2.2+**.
 
-1. Install the APK from the [latest release](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest).
-2. In Vector, enable **NoLockQS** with the scope **System UI** and **System Framework**.
-3. Reboot. The app shows **Module active**.
-4. Allow notifications so the alerts can reach you.
+1. 📦 Install the APK from the [latest release](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest).
+2. 🧩 In Vector, enable **NoLockQS** with the scope **System UI** and **System Framework**.
+3. 🔄 Reboot. The app shows **Module active**.
+4. 🔔 Allow notifications so the alerts can reach you.
 
 > [!IMPORTANT]
 > **Android 17** needs Magisk 31.0+ and a Vector canary (3112 or newer).
@@ -75,15 +156,20 @@ Not on a Pixel? Lock the phone and try the pull-down. If it opens, send the **Di
 
 ## 🆘 Help
 
-- 🩺 **Something's wrong?** In the app, tap **Diagnostics report → Create** and attach it to a [new issue](https://github.com/2B-4G10/NoLockQS/issues/new) with your phone, ROM and Android build.
-- 🐞 **It crashed?** Tap **Report on GitHub** on the crash card. Nothing leaves your phone until you send it.
-- 🔔 **Updates:** see [What's new](https://2b-4g10.github.io/NoLockQS/), or ⭐ star and **Watch → Releases**.
+| | |
+|:---:|---|
+| 🩺 | **Something's wrong?** In the app, tap **Diagnostics report → Create** and attach it to a [new issue](https://github.com/2B-4G10/NoLockQS/issues/new) with your phone, ROM and Android build. |
+| 🐞 | **It crashed?** Tap **Report on GitHub** on the crash card. Nothing leaves your phone until you send it. |
+| 🔔 | **Updates:** see [What's new](https://2b-4g10.github.io/NoLockQS/), or ⭐ star and **Watch → Releases**. |
+
+<br>
 
 <div align="center">
 
 ## ❤️ Support
 
-Free, with no ads and no tracking, made by one developer.
+Free, with no ads and no tracking, made by one developer.<br>
+If NoLockQS keeps your phone safe, a coffee keeps it going.
 
 [![Support me on Patreon](https://img.shields.io/badge/Support_me_on_Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/Dossary)
 [![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72A4F2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/Q8G429G7HX)
