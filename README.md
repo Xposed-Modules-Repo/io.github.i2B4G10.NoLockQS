@@ -10,7 +10,7 @@
 [![What's new](https://img.shields.io/badge/What's_new-6650A4?style=for-the-badge)](https://2b-4g10.github.io/NoLockQS/)
 
 [![Latest release](https://img.shields.io/badge/release-v3.1-DD0E1C)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases/latest)
-[![Downloads](https://img.shields.io/badge/downloads-2.7k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
+[![Downloads](https://img.shields.io/badge/downloads-2.8k-2EA043?logo=github&logoColor=white)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/releases)
 [![Android 15+](https://img.shields.io/badge/Android-15%20%C2%B7%2016%20%C2%B7%2017-3DDC84?logo=android&logoColor=white)](#-get-started)
 [![Private](https://img.shields.io/badge/privacy-no%20internet%20%C2%B7%20no%20tracking-2E7D32)](#-features)
 [![License](https://img.shields.io/badge/license-Proprietary-3E5C7B)](https://github.com/Xposed-Modules-Repo/io.github.i2B4G10.NoLockQS/blob/main/LICENSE)
