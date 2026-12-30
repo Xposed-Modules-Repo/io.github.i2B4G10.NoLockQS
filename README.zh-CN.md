@@ -162,7 +162,7 @@
 
 | | |
 |:---:|---|
-| 🩺 | **出问题了？** 在应用中点按**诊断报告 → 生成**，附在[新议题](https://github.com/2B-4G10/NoLockQS/issues/new)中，并写明手机、ROM 和 Android 版本。 |
+| 🩺 | **出问题了？** 在应用中点按**诊断报告 → 生成**，附在[新议题](https://github.com/2B-4G10/NoLockQS/issues/new?template=problem_report.yml)中，并写明手机、ROM 和 Android 版本。 |
 | 🐞 | **应用崩溃？** 在崩溃卡片上点按**在 GitHub 上报告**。在你发送之前，任何内容都不会离开手机。 |
 | 🔔 | **更新：** 查看[更新内容](https://2b-4g10.github.io/NoLockQS/)，或 ⭐ 加星并选择 **Watch → Releases**。 |
 

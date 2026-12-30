@@ -158,7 +158,7 @@ Not on a Pixel? Lock the phone and try the pull-down. If it opens, send the **Di
 
 | | |
 |:---:|---|
-| 🩺 | **Something's wrong?** In the app, tap **Diagnostics report → Create** and attach it to a [new issue](https://github.com/2B-4G10/NoLockQS/issues/new) with your phone, ROM and Android build. |
+| 🩺 | **Something's wrong?** In the app, tap **Diagnostics report → Create** and attach it to a [new issue](https://github.com/2B-4G10/NoLockQS/issues/new?template=problem_report.yml) with your phone, ROM and Android build. |
 | 🐞 | **It crashed?** Tap **Report on GitHub** on the crash card. Nothing leaves your phone until you send it. |
 | 🔔 | **Updates:** see [What's new](https://2b-4g10.github.io/NoLockQS/), or ⭐ star and **Watch → Releases**. |
 
